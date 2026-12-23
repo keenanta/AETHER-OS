@@ -1,26 +1,25 @@
-# AETHER OS v2.0
+# AETHER OS v3.0
 
-**A single-file, zero-dependency, native PHP cyber-deck & real-time server command center.**
+**A single-file, zero-dependency, native PHP cyber-deck: server dashboard, task board, notes, and developer toolbox.**
 
-AETHER OS turns a single `index.php` file into an interactive multi-view web application featuring live server telemetry, a backend PHP shell, a native OpenSSL/bcrypt Crypto Lab, an extensions explorer, and a reactive neural canvas UI—with **no database, no Composer, and no external CDN assets**.
+AETHER OS runs from one `index.php` file, with **no database, no Composer, and no external CDN assets**.
 
 ---
 
 ## ✨ Features
 
-* **Single-File Architecture:** Entire backend API router, session state, UI, CSS, canvas animation, and Web Audio SFX packed into one `index.php`.
-* **Live Server Telemetry:** Polls real-time PHP runtime info, OS details, RAM footprint (`memory_get_usage` / peak), disk usage, session request count, and live API latency with a canvas sparkline.
-* **Interactive Backend PHP Shell:** Execute server-side commands (`sysinfo`, `bench`, `hash`, `uuid`, `ext`, `ip`, `date`, `help`, `clear`) with command history (`↑` / `↓`) and quick-action chips.
-* **Live CPU/Hash Benchmark:** Run 150,000 SHA-256 rounds directly on the PHP engine to measure actual throughput (`hashes/sec`) on your host machine.
-* **Crypto Lab (Native OpenSSL & Hashing):**
-  * `AES-256-CBC` Encrypt & Decrypt (with random 16-byte IV)
-  * `PASSWORD_BCRYPT` hashing
-  * `HMAC-SHA256` signing
-* **PHP Extensions Explorer:** Searchable grid of all loaded PHP extensions along with their installed versions.
-* **Session Scratchpad:** Persistent server-side notes stored in `$_SESSION` with add/delete support.
-* **Command Palette (`Ctrl+K` / `Cmd+K`):** Linear/Raycast-style quick switcher to jump between views or trigger terminal commands.
-* **4 Dynamic Themes & Reactive Canvas:** Switch between **Cyan**, **Violet**, **Emerald**, and **Amber**—synchronizing the UI, sparkline, and interactive neural constellation background.
-* **Synthetic Web Audio SFX:** Subtle built-in feedback sounds generated via the Web Audio API (toggleable via `SFX: ON/OFF`).
+| View | What it does |
+| :--- | :--- |
+| **Overview** | PHP and OS info, memory, disk, task progress, API latency and CPU load charts, and a backend PHP shell |
+| **Tasks** | Kanban board (To do, In progress, Done) with drag-and-drop or arrow buttons |
+| **Notes** | Add, search, pin, edit, delete, and export a JSON backup of notes and tasks |
+| **Toolbox** | Encryption, hashing, encoding, JSON, JWT, regex, password, and UUID tools |
+| **Focus** | Pomodoro timer (25-minute focus, 5 or 15-minute breaks) |
+| **System** | Searchable list of loaded PHP extensions, OPcache status, and session request count |
+
+Also included: command palette (`Ctrl+K` / `Cmd+K`), four themes (Cyan, Violet, Emerald, Amber), optional sound effects (off by default), an animated background that respects reduced-motion settings, and a mobile bottom navigation bar.
+
+The interface text is in Indonesian.
 
 ---
 
@@ -28,39 +27,33 @@ AETHER OS turns a single `index.php` file into an interactive multi-view web app
 
 ### Requirements
 
-* **PHP 8.0+** (recommended; uses `declare(strict_types=1)`, arrow functions, and `random_bytes`)
-* `openssl` extension enabled (required for AES-256-CBC in Crypto Lab)
+* **PHP 8.1+**
+* `openssl` extension (for AES-256-GCM)
+* `mbstring` extension (recommended, for safe trimming of non-ASCII text)
+* Write permission on the project folder (for `aether_data/`)
 
-### Run Locally (PHP Built-in Server)
+### Run Locally
 
-1. Clone or download this repository:
+```bash
+git clone https://github.com/your-username/aether-os.git
+cd aether-os
+php -S 127.0.0.1:8000
+```
 
-   ```bash
-   git clone https://github.com/your-username/aether-os.git
-   cd aether-os
-   ```
-2. Start the PHP built-in server:
-
-   ```bash
-   php -S localhost:8000
-   ```
-3. Open your browser at <http://localhost:8000>.
-
-Alternatively, drop `index.php` into your `htdocs` (XAMPP), `www` (Laragon/WAMP), or Nginx/Apache document root.
+Open <http://127.0.0.1:8000>. You can also place `index.php` in `htdocs` (XAMPP), `www` (Laragon/WAMP), or an Apache/Nginx document root.
 
 ---
 
-## 🧭 Internal API Endpoints
+## ⚙️ Configuration
 
-All endpoints are routed internally through `?api=<endpoint>` inside `index.php` and return JSON:
-
-| Endpoint | Method | Description |
+| Environment variable | Default | Description |
 | :--- | :--- | :--- |
-| `?api=telemetry` | `GET` | Returns PHP version, OS, memory, disk usage, load average, and session request count. |
-| `?api=terminal` | `POST` | Executes a whitelisted shell command (`{"cmd": "bench"}`). |
-| `?api=crypto` | `POST` | Runs `encrypt`, `decrypt`, `bcrypt`, or `hmac` (`{"mode": "...", "key": "...", "text": "..."}`). |
-| `?api=extensions` | `GET` | Lists all loaded PHP extensions and their versions. |
-| `?api=notes` | `GET` / `POST` / `DELETE` | Reads, adds, or removes notes stored in `$_SESSION['notes']`. |
+| `AETHER_PASS` | empty (no login) | Password required to open the app |
+| `AETHER_TZ` | `Asia/Jakarta` | Server timezone used for timestamps |
+
+```bash
+AETHER_PASS="use-a-long-random-password" AETHER_TZ="Asia/Makassar" php -S 127.0.0.1:8000
+```
 
 ---
 
@@ -68,21 +61,91 @@ All endpoints are routed internally through `?api=<endpoint>` inside `index.php`
 
 | Command | Description |
 | :--- | :--- |
-| `help` | List all available commands |
-| `sysinfo` | Display PHP runtime, OS, memory limit, extensions count, and server software |
-| `bench` | Run a live 150,000-round SHA-256 benchmark |
-| `hash <text>` | Generate SHA-256, SHA-1, and MD5 digests |
-| `uuid` | Generate a cryptographically secure UUIDv4 |
-| `ext [filter]` | List loaded PHP extensions (optionally filtered) |
-| `ip` | Inspect client IP and User-Agent |
-| `date` | Show ISO-8601 server timestamp and timezone |
-| `clear` | Clear terminal output |
+| `help` | List commands |
+| `sysinfo`, `neofetch` | Show PHP, OS, memory, extension count, and server software |
+| `bench` | Run 150,000 SHA-256 rounds |
+| `calc <expression>` | Evaluate `+ - * / % ^ ( )` without `eval()` |
+| `hash <text>` | SHA-256 digest |
+| `uuid` | Generate a UUIDv4 |
+| `passgen [length]` | Generate a password (8–64 characters, default 20) |
+| `todo <text>` | Add a task |
+| `note <text>` | Add a note |
+| `ext [filter]` | List PHP extensions |
+| `ip` | Show client IP and User-Agent |
+| `date` | Show server date and timezone |
+| `goto <view>` | Switch view |
+| `theme <name>` | Change theme |
+| `history` | Show command history |
+| `clear` | Clear the terminal |
+
+Use `↑` / `↓` for history and `Tab` to autocomplete.
 
 ---
 
-## ⚠️ Security Notice
+## 🧰 Toolbox
 
-AETHER OS is designed as a **local developer tool, showcase, and sandbox**. If you deploy it to a public server, consider putting it behind authentication (e.g., HTTP Basic Auth or a reverse proxy) so telemetry, server environment details, and the benchmark endpoint are not publicly exposed.
+* **Encryption:** AES-256-GCM encrypt/decrypt, with a key derived by PBKDF2-SHA256 (210,000 iterations, random salt and IV)
+* **Hashing:** bcrypt hash and verify, HMAC-SHA256, MD5, SHA-1, SHA-256, SHA-512
+* **Encoding:** Base64 and URL encode/decode
+* **Developer:** JSON formatter, JWT decoder (does **not** verify signatures), PCRE regex tester
+* **Generators:** password and UUIDv4
+
+MD5 and SHA-1 are provided for checksums and compatibility only. Do not use them for security.
+
+---
+
+## 🧭 Internal API
+
+Requests are routed through `?api=<endpoint>` and return JSON. Every `POST` must send the session's CSRF token in the `X-CSRF-Token` header. When `AETHER_PASS` is set, every endpoint except `login` requires an authenticated session.
+
+| Endpoint | Method | Body / description |
+| :--- | :--- | :--- |
+| `login` | `POST` | `{"password": "..."}` |
+| `logout` | `POST` | Ends the session |
+| `telemetry` | `GET` | Runtime, memory, disk, and load data |
+| `extensions` | `GET` | Loaded extensions and versions |
+| `data` | `GET` | All notes and tasks |
+| `note` | `POST` | `{"op": "add\|edit\|pin\|delete", "id": "...", "text": "..."}` |
+| `task` | `POST` | `{"op": "add\|move\|delete", "id": "...", "col": "todo\|doing\|done", "text": "..."}` |
+| `tool` | `POST` | `{"tool": "...", "key": "...", "text": "..."}` |
+| `terminal` | `POST` | `{"cmd": "bench"}` |
+
+---
+
+## 💾 Data Storage
+
+Notes and tasks are saved in `aether_data/store.php`, created automatically. The file starts with `<?php exit; ?>`, so requesting it through a PHP-enabled server returns nothing.
+
+* The data is **not encrypted** on disk.
+* All visitors share the same data. This is a single-user app.
+* Back up this file to keep your data, and add `aether_data/` to `.gitignore`.
+
+---
+
+## 🔒 Security
+
+Built in:
+
+* CSRF protection on all `POST` requests
+* `HttpOnly` and `SameSite=Strict` session cookies
+* Content Security Policy and anti-framing headers
+* Per-session limit of 60 actions per 10 seconds
+* 64 KB request body limit
+
+Before exposing it to the internet:
+
+1. Set `AETHER_PASS`. Without it, anyone can read your data and server details.
+2. Serve it over HTTPS.
+3. Use Apache or Nginx with PHP-FPM, not the built-in development server.
+4. Add rate limiting at the web server. The built-in limit is tied to the session, so a client can bypass it by starting a new one.
+
+---
+
+## ⬆️ Upgrading from v2
+
+* Encryption changed from AES-256-CBC to AES-256-GCM. **v2 ciphertext cannot be decrypted in v3**, so decrypt it with v2 first.
+* Notes stored in the v2 session are not migrated.
+* The `crypto` endpoint is replaced by `tool`, and `notes` by `data` and `note`.
 
 ---
 
